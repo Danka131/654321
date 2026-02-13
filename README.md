@@ -6,14 +6,16 @@ using Newtonsoft.Json;
 
 namespace Shop
 {
+    // Класс для управления заказами
     public class OrderService
     {
-        public List<Order> Orders;
-        private string path = "orders.json";
+        public List<Order> Orders; // Список всех заказов, публичное поле (нарушение инкапсуляции)
+        private string path = "orders.json"; // Путь к файлу с данными
         
         public OrderService()
         {
             Orders = new List<Order>();
+            // Загружаем существующие заказы при инициализации
             if (File.Exists(path))
             {
                 var json = File.ReadAllText(path);
@@ -21,6 +23,7 @@ namespace Shop
             }
         }
         
+        // Создание нового заказа
         public int CreateOrder(string customerName, List<string> items)
         {
             var order = new Order();
@@ -28,13 +31,14 @@ namespace Shop
             order.Items = items;
             order.Status = "New";
             order.CreatedAt = DateTime.Now;
-            order.Id = Orders.Count + 1;
+            order.Id = Orders.Count + 1; // Потенциальная проблема: ID не уникален при удалении
             
             Orders.Add(order);
             SaveToFile();
             return order.Id;
         }
         
+        // Обновление статуса заказа
         public void UpdateStatus(int orderId, string status)
         {
             var order = GetOrder(orderId);
@@ -45,6 +49,7 @@ namespace Shop
             }
         }
         
+        // Получение заказа по ID
         public Order GetOrder(int orderId)
         {
             foreach (var o in Orders)
@@ -55,6 +60,7 @@ namespace Shop
             return null;
         }
         
+        // Получение всех заказов клиента
         public List<Order> GetCustomerOrders(string customer)
         {
             var result = new List<Order>();
@@ -66,11 +72,13 @@ namespace Shop
             return result;
         }
         
+        // Расчет стоимости заказа
         public decimal CalculateTotal(int orderId)
         {
             var order = GetOrder(orderId);
             decimal total = 0;
             
+            // Жестко закодированные цены (сложно поддерживать)
             foreach (var item in order.Items)
             {
                 if (item == "Laptop") total += 1000;
@@ -82,6 +90,7 @@ namespace Shop
             return total;
         }
         
+        // Сохранение всех заказов в файл
         private void SaveToFile()
         {
             var json = JsonConvert.SerializeObject(Orders);
@@ -89,17 +98,19 @@ namespace Shop
         }
     }
     
+    // Модель данных заказа
     public class Order
     {
-        public int Id;
-        public string Customer;
-        public List<string> Items;
-        public string Status;
-        public DateTime CreatedAt;
-        public DateTime? ShippedAt;
-        public DateTime? DeliveredAt;
+        public int Id; // Идентификатор заказа
+        public string Customer; // Имя клиента
+        public List<string> Items; // Список товаров
+        public string Status; // Статус заказа
+        public DateTime CreatedAt; // Дата создания
+        public DateTime? ShippedAt; // Дата отправки (может быть null)
+        public DateTime? DeliveredAt; // Дата доставки (может быть null)
     }
     
+    // Точка входа в приложение
     public class Program
     {
         static void Main()
@@ -116,4 +127,3 @@ namespace Shop
             Console.WriteLine($"Found {orders.Count} orders");
         }
     }
-}
